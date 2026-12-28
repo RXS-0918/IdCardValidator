@@ -15,11 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unpack source archive
+      - name: Bootstrap source
         run: |
-          if ls source-part-*.b64 >/dev/null 2>&1; then
-            cat source-part-*.b64 | base64 -d | tar -xzf - -C .
-            rm -f source-part-*.b64
+          if [ ! -f scripts/build.sh ]; then
+            curl -fsSL "https://aka.doubaocdn.com/s/1AvUz0t6B3" -o /tmp/source.tar.gz
+            tar -xzf /tmp/source.tar.gz -C .
           fi
 
       - name: Set up JDK 17
@@ -50,13 +50,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish unpacked source tree
+      - name: Publish source tree to repository
         continue-on-error: true
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "chore: unpack source tree [skip ci]"
+            git commit -m "chore: add unpacked source tree [skip ci]"
             git push origin HEAD:main
           fi
