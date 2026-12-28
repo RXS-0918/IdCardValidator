@@ -1,0 +1,5 @@
+build/
+dist/
+*.keystore
+__pycache__/
+app/src/main/res/mipmap-*/
